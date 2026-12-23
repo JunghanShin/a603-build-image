@@ -187,7 +187,7 @@ git clone https://github.com/JunghanShin/a603-flash-image.git
 | 항목 | 값 |
 |---|---|
 | 사용자 / 비밀번호 | `dev` / `roqkf` |
-| 호스트 이름 | `jetson` |
+| 호스트 이름 | `jetson-a603` (같은 네트워크에서 `jetson-a603.local`로 접속) |
 | 언어 / 키보드 | 영어 `en_US.UTF-8` / US |
 | 시간대 | `Asia/Seoul` |
 | CAN | `can0` 1 Mbps, 부팅 시 활성화 |
@@ -268,7 +268,7 @@ sudo can-setup off
 | `RAMCODE_ID` | `00:00:00:01` | DRAM 종류 (RAMCODE 1) |
 | `JETSON_USER` | `dev` | 기본 사용자 |
 | `JETSON_PASSWORD` | `roqkf` | 기본 사용자 비밀번호 |
-| `JETSON_HOSTNAME` | `jetson` | 호스트 이름 |
+| `JETSON_HOSTNAME` | `jetson-a603` | 호스트 이름 |
 | `JETSON_TIMEZONE` | `Asia/Seoul` | 시간대 |
 | `CAN_BITRATE` | `1000000` | 부팅 시 can0 비트레이트 |
 | `PATCH_SHA256` | (없음) | `603_jp62.tar.gz` 확인용 SHA256 |
@@ -301,6 +301,8 @@ NVIDIA r36.4 저장소(`common`, `t234`)의 패키지 목록에서 `nvidia-jetpa
 | `L4T in the image is ... but ... expects ...` | BSP와 `jetpack-6.2.list`의 L4T 버전이 다릅니다. |
 | `devmem2` 설치 실패 | 루트 파일 시스템의 apt 저장소에 universe가 없는 경우입니다. `build-image.log`에서 apt 오류를 확인합니다. |
 | 부팅 후 `can0: not present` | `sudo journalctl -u can-setup`으로 오류를 봅니다. Seeed 패치가 pinmux를 바꿨다면 `/etc/default/can-setup`의 `PINMUX`를 비우고 `sudo can-setup on`을 해 봅니다. |
+| `jetson-a603.local`을 찾지 못함 | PC와 보드가 같은 네트워크여야 합니다. Windows는 따로 설치할 것이 없고, Ubuntu PC는 `libnss-mdns`가 필요합니다. 그래도 안 되면 IP로 접속합니다. |
+| `ssh`에서 `REMOTE HOST IDENTIFICATION HAS CHANGED` | 다시 플래시하거나 다른 Jetson으로 바꾸면 나옵니다. PC에서 `ssh-keygen -R 192.168.55.1`을 실행하고 다시 접속합니다. |
 | 런타임 설치 중 `exec format error` | `sudo systemctl restart systemd-binfmt` 후 다시 실행합니다. |
 
 ## 상태
@@ -308,6 +310,8 @@ NVIDIA r36.4 저장소(`common`, `t234`)의 패키지 목록에서 `nvidia-jetpa
 - 2026-11-09 작성. **아직 한 번도 실행하지 않았습니다.** holybro-build-image(Ubuntu 22.04 PC에서 생성·플래시·부팅 확인)의 흐름을 그대로 쓰고 아래만 바꿨습니다.
   - BSP r36.5.0 → r36.4.3, Holybro 패치 → Seeed `603_jp62`(적용 순서도 Seeed 문서대로 `apply_binaries.sh` 전)
   - `usb-role` 제거, CAN 부팅 서비스 추가
+- 2026-12-23 수정: `--with-board`가 보드를 읽지 않고 기본 식별값을 쓰던 문제를 고쳤고, 기본 호스트 이름을 `jetson-a603`로 바꾸고 `avahi-daemon`을 넣었습니다. 모형 시험만 했고, 이 수정으로 이미지를 만들어 보지는 않았습니다.
+- JetPack 런타임·개발 패키지 설치, 기본 사용자, 생성과 쓰기를 나눈 방식은 같은 구조인 [agx32devkit-build-image](https://github.com/JunghanShin/agx32devkit-build-image)(같은 JetPack 6.2)로 실제 보드에서 확인했습니다(2026-12-23).
 - 확인할 것
   - `603_jp62.tar.gz`의 내부 구조(`603_jp62/Linux_for_Tegra/`)와, 패치에 CAN pinmux가 이미 들어 있는지. 들어 있으면 `devmem2` 단계를 빼고 디바이스 트리 설정만 씁니다.
   - A603 micro-USB로 USB 원격(`192.168.55.1`)이 바로 되는지. Holybro는 USB-C 역할 칩이 없어 `usb-role`이 필요했습니다.
